@@ -196,6 +196,8 @@ def check_site(site: Path):
                         return calls;
                     }""")
                     assert pauses_hidden_preview == 1
+                    if theme == "light" and width in (360, 1440):
+                        page.locator("#sounds").screenshot(path=str(output / f"filter-{width}.png"))
                     assert page.locator("audio[autoplay]").count() == 0
                     assert page.locator(".story-art").evaluate("e => getComputedStyle(e).animationName") == "none"
                     for image in page.locator("img").all():
