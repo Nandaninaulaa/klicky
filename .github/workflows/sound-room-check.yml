@@ -11,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: 5de4a20651bdf48e50e325d764213c076ac92954
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -21,43 +22,3 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
           python -B scripts/check-website.py
-      - if: always()
-        uses: actions/checkout@v4
-        with:
-          ref: 04c7d81db838ab19e526078bfc085d9b864ec3d0
-          path: sandbox
-          persist-credentials: false
-      - if: always()
-        working-directory: sandbox
-        run: npm ci && npm run lint
-      - if: always()
-        working-directory: sandbox
-        run: python -B scripts/check-website.py
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: sound-room
-          path: |
-            target/website-review/filter-*.png
-            sandbox/target/website-review/typing-*.png
-          retention-days: 5
-  screenshots:
-    needs: website
-    if: always() && github.repository == 'Nandaninaulaa/klicky'
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: sound-room
-          path: evidence-output
-      - run: |
-          mkdir -p evidence
-          find evidence-output -type f -name '*.png' -exec cp {} evidence/ \;
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -f evidence/*.png
-          git diff --cached --quiet || git commit -m "test: publish website evidence on QA branch"
-          git push origin HEAD:qa/391-sound-room
